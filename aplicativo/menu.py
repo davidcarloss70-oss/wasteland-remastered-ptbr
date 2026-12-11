@@ -12,6 +12,23 @@ MENU = {
     "Settings": "Ajustes",
     "Credits": "Créditos",
     "Quit": "Sair",
+    "MAN_PARTY": "GRUPO",
+    "MAN_ATTRIBUTES_AND_STATS": "ATRIBUTOS E ESTATÍSTICAS",
+    "MAN_ITEMS": "ITENS",
+    "MAN_SKILLS": "HABILIDADES",
+    "MAN_SKILLS_IQ": "QI",
+    "MAN_PROMOTIONS": "COMO SUBIR DE PATENTE",
+    "MAN_RECRUITING ALLIES": "RECRUTAMENTO DE ALIADOS",
+    "MAN_COMMANDS": "COMANDOS",
+    "MAN_COMBAT": "COMBATE",
+    "MAN_WEAPONS": "LISTA DE ARMAS",
+    "MAN_INJURIES_DEATH": "FERIMENTOS E MORTE",
+    "MAN_TIME_DISTANCE": "TEMPO E DISTÂNCIA",
+    "MAN_SPECIAL_PLACES": "LUGARES ESPECIAIS",
+    "MAN_ACKNOWLEDGEMENTS": "AGRADECIMENTOS",
+    "MAN_GAME_CONCEPTS": "CONCEITOS DO JOGO",
+    "MAN_OVERVIEW": "VISÃO GERAL",
+    "MAN_CONTROLS": "CONTROLES",
     "Equip": "Equipar",
     "Done": "Concluir",
     "DONE": "CONCLUIR",
@@ -80,6 +97,8 @@ MENU = {
 # Posição do TextAsset na tabela da edição identificada pelo SHA-256.
 LINHA = 588
 CABECALHO = b"\x13\0\0\0wr_localization.xml\0"
+CHAVES = re.compile(r"(?m)^KEY: ([^\r\n]+)\r\n")
+INGLES = re.compile(r"(?m)^[ \t]*EN:[ \t]*([^\r\n]+)")
 
 
 def ler_recurso(dados):
@@ -97,17 +116,60 @@ def ler_recurso(dados):
     return base, dados[posicao + 4:posicao + 4 + comprimento]
 
 
+def entradas_ingles(texto):
+    chaves = list(CHAVES.finditer(texto))
+    resultado = {}
+    vistas = set()
+    duplicadas = set()
+    for i, cabecalho in enumerate(chaves):
+        chave = cabecalho[1]
+        if chave in vistas:
+            duplicadas.add(chave)
+        vistas.add(chave)
+        limite = chaves[i + 1].start() if i + 1 < len(chaves) else len(texto)
+        entrada = INGLES.search(texto, cabecalho.end(), limite)
+        if entrada is None:
+            continue
+        inicio, fim = entrada.span(1)
+        if entrada[1].strip() == "@@":
+            inicio = fim + 2
+            fechamento = re.search(r"(?m)^@@[ \t]*\r?$", texto[inicio:limite])
+            if fechamento is None:
+                continue
+            fim = inicio + fechamento.start() - 2
+        if fim > inicio:
+            resultado[chave] = (inicio, fim)
+    return {chave: posicao for chave, posicao in resultado.items() if chave not in duplicadas}
+
+
+def textos_menu(original):
+    texto = ler_recurso(original)[1].decode("utf-8")
+    return {
+        chave: texto[inicio:fim].replace("\r\n", "\n")
+        for chave, (inicio, fim) in entradas_ingles(texto).items()
+    }
+
+
 def gerar_menu(original, traducoes):
     base, dados = ler_recurso(original)
     texto = dados.decode("utf-8")
+    entradas = entradas_ingles(texto)
+    substituicoes = []
     for chave, traducao in traducoes.items():
-        padrao = re.compile(r"(?m)(^KEY: " + re.escape(chave) + r"\r\n[ \t]*EN: )([^\r\n]+)")
-        encontrados = list(padrao.finditer(texto))
-        if len(encontrados) != 1:
-            raise ValueError(f"Chave do menu ausente ou duplicada: {chave}")
-        entrada = encontrados[0]
-        validar(chave, entrada[2], traducao)
-        texto = texto[:entrada.start(2)] + traducao + texto[entrada.end(2):]
+        if chave not in entradas:
+            raise ValueError(f"Chave da interface ausente ou duplicada: {chave}")
+        inicio, fim = entradas[chave]
+        validar(chave, texto[inicio:fim].replace("\r\n", "\n"), traducao)
+        if any(linha.strip() == "@@" or linha.startswith("KEY:") for linha in traducao.splitlines()):
+            raise ValueError(f"{chave}: não inclua delimitadores da tabela na tradução.")
+        substituicoes.append((inicio, fim, traducao.replace("\n", "\r\n")))
+    partes = []
+    cursor = 0
+    for inicio, fim, traducao in sorted(substituicoes):
+        partes.extend((texto[cursor:inicio], traducao))
+        cursor = fim
+    partes.append(texto[cursor:])
+    texto = "".join(partes)
     novo = texto.encode("utf-8")
     patch = substituir_objeto(original, LINHA, base, CABECALHO, novo)
     if ler_recurso(patch)[1] != novo:

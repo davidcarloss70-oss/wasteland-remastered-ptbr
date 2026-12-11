@@ -4,7 +4,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from menu import InstalacaoMenu, MENU
+from menu import InstalacaoMenu, MENU, textos_menu
 from recursos import Instalacao, PADRAO, catalogo, gravar, json_bytes, textos, validar
 
 GOG = Path(r"C:\Program Files (x86)\GOG Galaxy\Games\Wasteland Remastered")
@@ -19,7 +19,8 @@ class Editor(ttk.Frame):
         self.fonte = {}
         self.edicoes = {}
         self.chave = None
-        self.padrao = json.loads(PADRAO.read_text(encoding="utf-8"))
+        self.catalogo_jogo = json.loads(PADRAO.read_text(encoding="utf-8"))
+        self.padrao = self.catalogo_jogo
         self.filtro = tk.StringVar()
         self.status = tk.StringVar(value="Selecione a pasta da instalação GOG.")
         janela.title("Wasteland Remastered PT-BR")
@@ -29,6 +30,7 @@ class Editor(ttk.Frame):
         for rotulo, acao in (
             ("Selecionar jogo", self.selecionar),
             ("Salvar edição", self.salvar),
+            ("Importar JSON", self.importar),
             ("Aplicar PT-BR", self.aplicar),
             ("Restaurar inglês", self.restaurar),
         ):
@@ -41,6 +43,13 @@ class Editor(ttk.Frame):
         lateral = ttk.Frame(painel, padding=(0, 0, 8, 0))
         painel.add(lateral, weight=1)
         ttk.Label(lateral, text="Buscar por chave ou texto").pack(anchor="w")
+        self.recurso = ttk.Combobox(
+            lateral, state="readonly", width=21,
+            values=("Textos do jogo", "Interface e manual"),
+        )
+        self.recurso.current(0)
+        self.recurso.pack(fill="x", pady=(0, 6))
+        self.recurso.bind("<<ComboboxSelected>>", self.trocar_recurso)
         ttk.Entry(lateral, textvariable=self.filtro).pack(fill="x", pady=(0, 6))
         self.lista = tk.Listbox(lateral, exportselection=False, width=24)
         self.lista.pack(side="left", fill="both", expand=True)
@@ -77,18 +86,43 @@ class Editor(ttk.Frame):
             self.abrir(Path(pasta))
 
     def abrir(self, pasta):
-        instalacao = Instalacao(pasta)
-        _, original = instalacao.carregar()
-        fonte = textos(catalogo(original)[3])
-        edicoes = {}
-        if instalacao.edicoes.exists():
-            edicoes = json.loads(instalacao.edicoes.read_text(encoding="utf-8"))
-        self.instalacao, self.fonte, self.edicoes = instalacao, fonte, edicoes
+        anterior = self.jogo
         self.jogo = pasta
+        try:
+            self.carregar_recurso()
+        except (OSError, ValueError):
+            self.jogo = anterior
+            raise
+
+    def trocar_recurso(self, _):
+        if self.jogo is not None:
+            anterior = isinstance(self.instalacao, InstalacaoMenu)
+            self.executar(self.carregar_recurso)
+            self.recurso.current(int(isinstance(self.instalacao, InstalacaoMenu)))
+            if anterior != isinstance(self.instalacao, InstalacaoMenu):
+                self.filtro.set("")
+
+    def carregar_recurso(self):
+        interface = self.recurso.current() == 1
+        instalacao = InstalacaoMenu(self.jogo) if interface else Instalacao(self.jogo)
+        _, original = instalacao.carregar()
+        fonte = textos_menu(original) if interface else textos(catalogo(original)[3])
+        edicoes = self.ler_edicoes(instalacao)
+        self.instalacao, self.fonte, self.edicoes = instalacao, fonte, edicoes
+        self.padrao = MENU if interface else self.catalogo_jogo
         self.chave = None
         self.preencher("")
         self.filtrar()
-        self.status.set(f"{len(fonte):,} entradas • {pasta}")
+        self.status.set(f"{len(fonte):,} entradas em {self.jogo}")
+
+    @staticmethod
+    def ler_edicoes(instalacao):
+        if not instalacao.edicoes.exists():
+            return {}
+        dados = json.loads(instalacao.edicoes.read_text(encoding="utf-8"))
+        if not isinstance(dados, dict):
+            raise ValueError("As edições precisam ser um objeto JSON.")
+        return dados
 
     def filtrar(self, *_):
         busca = self.filtro.get().casefold()
@@ -128,6 +162,24 @@ class Editor(ttk.Frame):
         self.preencher(self.chave)
         self.status.set(f"Edição salva • {self.chave}")
 
+    def importar(self):
+        if self.instalacao is None:
+            raise ValueError("Selecione a instalação GOG.")
+        caminho = filedialog.askopenfilename(filetypes=(("Catálogo JSON", "*.json"),))
+        if not caminho:
+            return
+        novas = json.loads(Path(caminho).read_text(encoding="utf-8-sig"))
+        if not isinstance(novas, dict):
+            raise ValueError("O catálogo precisa ser um objeto JSON de chaves e textos.")
+        edicoes = self.edicoes | novas
+        _, original = self.instalacao.carregar()
+        self.instalacao.montar(original, self.padrao | edicoes)
+        gravar(self.instalacao.edicoes, json_bytes(edicoes))
+        self.edicoes = edicoes
+        self.preencher(self.chave)
+        self.filtrar()
+        self.status.set(f"{len(novas)} entradas importadas. Clique em Aplicar PT-BR para usar no jogo.")
+
     def aplicar(self):
         self.alterar_recursos(restaurar=False)
 
@@ -141,12 +193,14 @@ class Editor(ttk.Frame):
             return
 
         preparo = []
-        for instalacao, traducoes in (
-            (self.instalacao, self.padrao | self.edicoes),
+        for instalacao, padrao in (
+            (Instalacao(self.jogo), self.catalogo_jogo),
             (InstalacaoMenu(self.jogo), MENU),
         ):
             atual, original = instalacao.carregar()
-            destino = original if restaurar else instalacao.montar(original, traducoes)
+            destino = original if restaurar else instalacao.montar(
+                original, padrao | self.ler_edicoes(instalacao),
+            )
             preparo.append((instalacao, atual, original, destino))
 
         gravados = []

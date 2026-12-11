@@ -17,6 +17,7 @@ Para gerar o pacote a partir do repositório, use um CPython x64 com Tkinter e e
 Baixe ou clone este repositório, abra um terminal na pasta do projeto e use Python 3.10 ou mais recente com Tkinter. O editor funciona diretamente em Python. Feche o jogo, execute `python aplicativo/editor.py` e clique em **Selecionar jogo**. Escolha a pasta que contém `Wasteland Remastered.exe` e clique em **Aplicar PT-BR**. O caminho padrão do GOG Galaxy é `C:\Program Files (x86)\GOG Galaxy\Games\Wasteland Remastered`. Se o Windows bloquear a gravação nessa pasta, execute o terminal como administrador ou use uma cópia gravável do jogo.
 
 - **Salvar edição** grava a preferência local da entrada. Deixe o campo vazio para remover a preferência e voltar ao texto do catálogo distribuído, quando disponível.
+- **Textos do jogo** e **Interface e manual** selecionam o recurso que o editor mostra. **Importar JSON** valida e mescla um rascunho com suas edições pessoais no recurso selecionado.
 - **Aplicar PT-BR** aplica os textos do jogo e o menu. As edições pessoais se somam ao catálogo distribuído, e os recursos originais são guardados em `%LOCALAPPDATA%\WastelandRemasteredPTBR`. Selecione inglês no jogo para exibir o menu traduzido.
 - **Restaurar inglês** recupera os dois recursos originais. Suas edições continuam salvas para a próxima aplicação.
 
@@ -62,6 +63,8 @@ python aplicativo/lote.py "$jogo" --limite 100 --saida "$env:TEMP\wasteland-ptbr
 
 O comando envia os trechos selecionados ao Google, preserva as quebras das entradas e salva o rascunho por lote. Repetir o comando com o mesmo caminho retoma o trabalho. Revise as traduções considerando o contexto, os nomes próprios, a terminologia e o PT-BR antes de incorporar as chaves aprovadas a `traducao/pt-BR.json`. A seleção automática procura frases completas. Fragmentos, opções, marcadores condicionais e possíveis comandos exigem triagem própria.
 
+Para a interface e o manual, acrescente `--interface` e use um arquivo de saída separado. No editor, selecione o recurso correspondente e clique em **Importar JSON**. Faça as correções quando precisar e clique em **Aplicar PT-BR** para usar o rascunho no jogo.
+
 ## Curadoria
 
 Mantenha as chaves, nomes de pessoas e lugares e nomes de armas e itens. Traduza diálogos, textos de interface e descrições após verificar o contexto de cada entrada. O validador exige a mesma sequência de marcadores, como `[PN]`, `%price`, `$` e `\n`. A preservação de nomes depende de revisão editorial. A exibição de acentos, o espaço disponível, os comandos de interação e a cobertura de outros recursos ainda precisam de testes dentro do jogo.
@@ -77,7 +80,7 @@ Mantenha as chaves, nomes de pessoas e lugares e nomes de armas e itens. Traduza
 
 As sequências de teclas e identificadores das entradas `RMSG068`, `HOS007` e `HOS008` foram preservados. Fragmentos com marcadores de gênero e plural e opções que podem depender de atalhos precisam de revisão em jogo.
 
-O menu principal usa `wr_localization.xml` em `sharedassets0.assets`. O patch cobre 69 chaves na coluna de inglês, incluindo o menu principal, ajustes, salvamento, carregamento, a introdução de um novo jogo e cenas de diálogo. A tabela tem 5.535 linhas de chave, incluindo entradas compartilhadas e textos do diário e do manual. Parte das chaves pode duplicar conteúdo de outros recursos, portanto essa contagem serve para triagem. O teste visual do menu reproduziu a ausência do glifo `õ` na fonte dessa tela, por isso o botão usa **Ajustes**. Os novos textos fora do menu principal precisam de conferência visual.
+O menu principal usa `wr_localization.xml` em `sharedassets0.assets`. O patch cobre 86 chaves na coluna de inglês, incluindo o menu principal, ajustes, salvamento, carregamento, a introdução de um novo jogo e cenas de diálogo. A tabela tem 5.535 linhas de chave, incluindo entradas compartilhadas e textos do diário e do manual. Parte das chaves pode duplicar conteúdo de outros recursos, portanto essa contagem serve para triagem. O teste visual do menu reproduziu a ausência do glifo `õ` na fonte dessa tela, por isso o botão usa **Ajustes**. Os novos textos fora do menu principal precisam de conferência visual.
 
 Em uma cópia do recurso GOG, foram verificadas a rejeição de um marcador removido, a aplicação e a releitura do catálogo, a reaplicação com uma edição pessoal e a restauração byte por byte. A cópia com o lote de 89 entradas chegou ao menu principal, que apareceu em inglês. A conferência visual dos textos durante uma partida continua pendente.
 

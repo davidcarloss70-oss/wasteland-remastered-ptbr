@@ -10,6 +10,7 @@ import sys
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+from menu import InstalacaoMenu, MENU, textos_menu
 from recursos import (
     Instalacao, MARCADORES, PADRAO, catalogo, gravar, json_bytes, textos, validar,
 )
@@ -65,15 +66,21 @@ def main():
     parser.add_argument("jogo", type=Path)
     parser.add_argument("--saida", type=Path, help="arquivo JSON de rascunho fora do catálogo")
     parser.add_argument("--limite", type=int, default=100)
+    parser.add_argument("--interface", action="store_true", help="usa a tabela de interface e manual")
     args = parser.parse_args()
     if args.limite < 1:
         parser.error("--limite precisa ser positivo")
     if args.saida and args.saida.resolve() == PADRAO.resolve():
         parser.error("use um arquivo de rascunho separado")
     try:
-        _, original = Instalacao(args.jogo).carregar()
-        fonte = textos(catalogo(original)[3])
-        publicado = json.loads(PADRAO.read_text(encoding="utf-8"))
+        if args.interface:
+            _, original = InstalacaoMenu(args.jogo).carregar()
+            fonte = textos_menu(original)
+            publicado = MENU
+        else:
+            _, original = Instalacao(args.jogo).carregar()
+            fonte = textos(catalogo(original)[3])
+            publicado = json.loads(PADRAO.read_text(encoding="utf-8"))
         rascunho = {}
         if args.saida and args.saida.exists():
             rascunho = json.loads(args.saida.read_text(encoding="utf-8"))
