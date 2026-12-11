@@ -4,6 +4,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
+from menu import InstalacaoMenu, MENU
 from recursos import Instalacao, PADRAO, catalogo, gravar, json_bytes, textos, validar
 
 GOG = Path(r"C:\Program Files (x86)\GOG Galaxy\Games\Wasteland Remastered")
@@ -29,6 +30,8 @@ class Editor(ttk.Frame):
             ("Salvar edição", self.salvar),
             ("Aplicar PT-BR", self.aplicar),
             ("Restaurar inglês", self.restaurar),
+            ("Aplicar menu PT-BR", self.aplicar_menu),
+            ("Restaurar menu", self.restaurar_menu),
         ):
             ttk.Button(barra, text=rotulo, command=lambda fn=acao: self.executar(fn)).pack(
                 side="left", padx=(0, 8)
@@ -138,6 +141,20 @@ class Editor(ttk.Frame):
         if messagebox.askyesno("Restaurar inglês", "O jogo está fechado?"):
             self.instalacao.restaurar()
             self.status.set("Arquivo original em inglês restaurado.")
+
+    def aplicar_menu(self):
+        if self.instalacao is None:
+            raise ValueError("Selecione a instalação GOG.")
+        if messagebox.askyesno("Aplicar menu PT-BR", "O jogo está fechado?"):
+            InstalacaoMenu(self.instalacao.arquivo.parent.parent).aplicar(MENU)
+            self.status.set("Menu PT-BR aplicado. Selecione inglês nas opções de idioma do jogo.")
+
+    def restaurar_menu(self):
+        if self.instalacao is None:
+            raise ValueError("Selecione a instalação GOG.")
+        if messagebox.askyesno("Restaurar menu", "O jogo está fechado?"):
+            InstalacaoMenu(self.instalacao.arquivo.parent.parent).restaurar()
+            self.status.set("Arquivo original do menu restaurado.")
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ Baixe ou clone este repositório, abra um terminal na pasta do projeto e use Pyt
 - **Salvar edição** grava a preferência local da entrada. Deixe o campo vazio para remover a preferência e voltar ao texto do catálogo distribuído, quando disponível.
 - **Aplicar PT-BR** combina o catálogo distribuído com suas edições e guarda o recurso original e o XML extraído em `%LOCALAPPDATA%\WastelandRemasteredPTBR`.
 - **Restaurar inglês** recupera o arquivo original da instalação. As edições são mantidas no aplicativo.
+- **Aplicar menu PT-BR** traduz os botões do menu principal. Selecione inglês no jogo para usar essa tradução experimental. **Restaurar menu** recupera o recurso original desse menu.
 
 O aplicativo reconhece a edição GOG pela assinatura SHA-256 do recurso original. Os textos sem tradução continuam em inglês. Você precisa de uma instalação própria do jogo para aplicar o catálogo.
 
@@ -20,9 +21,10 @@ Com o jogo fechado, execute no PowerShell da pasta do projeto:
 $jogo = 'C:\Program Files (x86)\GOG Galaxy\Games\Wasteland Remastered'
 python aplicativo/terminal.py verificar "$jogo"
 python aplicativo/terminal.py aplicar "$jogo"
+python aplicativo/terminal.py aplicar "$jogo" --menu
 ```
 
-Use `python aplicativo/terminal.py restaurar "$jogo"` para voltar ao inglês. Esse método instala o catálogo distribuído. Para aplicar também as edições pessoais, use o editor.
+Para voltar ao inglês, execute `python aplicativo/terminal.py restaurar "$jogo"` e `python aplicativo/terminal.py restaurar "$jogo" --menu`. Esse método instala o catálogo distribuído. Para aplicar também as edições pessoais, use o editor.
 
 ## Instalar por cópia manual
 
@@ -32,6 +34,8 @@ Use `python aplicativo/terminal.py restaurar "$jogo"` para voltar ao inglês. Es
 4. Para desfazer essa instalação, feche o jogo e copie o arquivo original que você guardou de volta para o mesmo lugar.
 
 O arquivo `traducao/pt-BR.json` vem junto com o editor e serve de entrada para gerar o recurso. Após uma instalação por cópia manual, restaure o backup manual antes de passar a usar o botão de aplicação do editor.
+
+Para instalar também o menu manualmente, guarde o `Wasteland Remastered_Data\sharedassets0.assets` original e repita a exportação com `--menu`. Copie o `sharedassets0.assets` gerado para `Wasteland Remastered_Data`. Para desfazer, recoloque a sua cópia do arquivo original.
 
 ## Gerar rascunhos em lote
 
@@ -64,7 +68,7 @@ Mantenha as chaves, nomes de pessoas e lugares e nomes de armas e itens. Traduza
 
 As sequências de teclas e identificadores das entradas `RMSG068`, `HOS007` e `HOS008` foram preservados. Fragmentos com marcadores de gênero e plural e opções que podem depender de atalhos precisam de revisão em jogo.
 
-O menu principal tem uma tabela de localização separada. As chaves de opções como `New Game` e `Load Game` aparecem em `wr_localization.xml`, um TextAsset em `sharedassets0.assets`. A mesma tabela contém chaves referenciadas por `JournalConfig.xml` e `ManualConfig.xml`, como `MAN_PARTY_DESC`. O aplicador desta versão altera apenas `LogicLookup.xml`, por isso o menu permanece em inglês.
+O menu principal usa `wr_localization.xml` em `sharedassets0.assets`. O patch do menu muda seis chaves da coluna de inglês. O jogo exibe cinco botões na tela inicial. A mesma tabela contém textos do diário, do manual e de outras telas que ainda precisam de tradução. O teste visual do menu reproduziu a ausência do glifo `õ` na fonte dessa tela, por isso o botão usa **Ajustes**.
 
 Em uma cópia do recurso GOG, foram verificadas a rejeição de um marcador removido, a aplicação e a releitura do catálogo, a reaplicação com uma edição pessoal e a restauração byte por byte. A cópia com o lote de 89 entradas chegou ao menu principal, que apareceu em inglês. A conferência visual dos textos durante uma partida continua pendente.
 

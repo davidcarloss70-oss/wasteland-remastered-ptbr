@@ -115,7 +115,14 @@ def gerar(original, traducoes):
     esperado = dict(fonte, **traducoes)
     if substituidas != traducoes.keys() or textos(novo_xml) != esperado:
         raise ValueError("Falha na conferência do catálogo traduzido.")
-    objeto = cabecalho + struct.pack("<I", len(novo_xml)) + novo_xml
+    patch = substituir_objeto(original, linha, base, cabecalho, novo_xml)
+    if textos(catalogo(patch)[3]) != esperado:
+        raise ValueError("Falha na releitura do arquivo gerado.")
+    return patch
+
+
+def substituir_objeto(original, linha, base, cabecalho, conteudo):
+    objeto = cabecalho + struct.pack("<I", len(conteudo)) + conteudo
     objeto += bytes(-len(objeto) % 4)
     inicio = len(original) + (-(len(original) - base) % 8)
     patch = bytearray(original)
@@ -123,42 +130,47 @@ def gerar(original, traducoes):
     patch.extend(objeto)
     struct.pack_into(">I", patch, 4, len(patch))
     struct.pack_into("<II", patch, linha + 8, inicio - base, len(objeto))
-    if textos(catalogo(patch)[3]) != esperado:
-        raise ValueError("Falha na releitura do arquivo gerado.")
     return patch
 
 
 class Instalacao:
+    recurso = RECURSO
+    assinatura_original = ORIGINAL
+    montar = staticmethod(gerar)
+
     def __init__(self, jogo):
-        self.arquivo = jogo.resolve() / RECURSO
+        self.arquivo = jogo.resolve() / self.recurso
         pasta = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "WastelandRemasteredPTBR"
         id_local = sha(os.path.normcase(str(self.arquivo)).encode())[:20]
         self.pasta = pasta / id_local
-        self.backup = self.pasta / "backup" / "resources.assets"
+        self.backup = self.pasta / "backup" / self.recurso.name
         self.edicoes = self.pasta / "personalizacao.json"
         self.ultimo = self.pasta / "patch.sha256"
 
     def carregar(self):
         atual = self.arquivo.read_bytes()
         assinatura = sha(atual)
-        if assinatura == ORIGINAL:
+        if assinatura == self.assinatura_original:
             return atual, atual
         if not self.backup.is_file() or not self.ultimo.is_file():
             raise ValueError("Versão GOG incompatível ou já modificada.")
         original = self.backup.read_bytes()
-        if sha(original) != ORIGINAL or assinatura not in self.ultimo.read_text().splitlines():
+        if sha(original) != self.assinatura_original or assinatura not in self.ultimo.read_text().splitlines():
             raise ValueError("O arquivo do jogo ou o backup mudou. Operação interrompida.")
         return atual, original
 
     def aplicar(self, traducoes):
         atual, original = self.carregar()
-        patch = gerar(original, traducoes)
+        patch = self.montar(original, traducoes)
         gravar(self.backup, original)
-        gravar(self.backup.with_name("LogicLookup.xml"), catalogo(original)[3])
+        self.salvar_fonte(original)
         gravar(self.ultimo, f"{sha(atual)}\n{sha(patch)}\n".encode())
         if sha(self.arquivo.read_bytes()) != sha(atual):
             raise ValueError("O jogo mudou durante a operação.")
         gravar(self.arquivo, patch)
+
+    def salvar_fonte(self, original):
+        gravar(self.backup.with_name("LogicLookup.xml"), catalogo(original)[3])
 
     def restaurar(self):
         atual, original = self.carregar()

@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 import sys
 
-from recursos import Instalacao, PADRAO, RECURSO, catalogo, gerar, gravar, textos
+from menu import InstalacaoMenu, MENU
+from recursos import Instalacao, PADRAO, catalogo, gravar, textos
 
 
 def main():
@@ -13,26 +14,28 @@ def main():
     parser.add_argument("acao", choices=("verificar", "aplicar", "restaurar", "exportar"))
     parser.add_argument("jogo", type=Path, help="pasta que contém o executável do jogo")
     parser.add_argument("--saida", type=Path, help="pasta separada para exportação manual")
+    parser.add_argument("--menu", action="store_true", help="seleciona o recurso do menu principal")
     args = parser.parse_args()
-    instalacao = Instalacao(args.jogo)
+    instalacao = InstalacaoMenu(args.jogo) if args.menu else Instalacao(args.jogo)
     if args.acao == "exportar" and not args.saida:
         parser.error("exportar exige --saida")
     try:
         if args.acao == "verificar":
             atual, original = instalacao.carregar()
-            total = len(textos(catalogo(original)[3]))
+            descricao = "Recurso do menu" if args.menu else f"{len(textos(catalogo(original)[3]))} entradas"
             estado = "original em inglês" if atual == original else "PT-BR aplicado"
-            print(f"GOG compatível. {total} entradas. Estado: {estado}.")
+            print(f"GOG compatível. {descricao}. Estado: {estado}.")
         elif args.acao == "aplicar":
-            instalacao.aplicar(json.loads(PADRAO.read_text(encoding="utf-8")))
+            traducoes = MENU if args.menu else json.loads(PADRAO.read_text(encoding="utf-8"))
+            instalacao.aplicar(traducoes)
             print(f"Catálogo aplicado. Backup em {instalacao.backup.parent}")
         elif args.acao == "exportar":
-            destino = (args.saida / RECURSO).resolve()
+            destino = (args.saida / instalacao.recurso).resolve()
             if destino.exists() or destino == instalacao.arquivo.resolve():
-                raise ValueError("Escolha uma pasta de saída sem um resources.assets existente.")
+                raise ValueError(f"Escolha uma saída sem um {instalacao.recurso.name} existente.")
             _, original = instalacao.carregar()
-            traducoes = json.loads(PADRAO.read_text(encoding="utf-8"))
-            gravar(destino, gerar(original, traducoes))
+            traducoes = MENU if args.menu else json.loads(PADRAO.read_text(encoding="utf-8"))
+            gravar(destino, instalacao.montar(original, traducoes))
             print(f"Arquivo pronto para instalação manual: {destino}")
         else:
             instalacao.restaurar()
