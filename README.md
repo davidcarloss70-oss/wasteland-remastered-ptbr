@@ -1,6 +1,6 @@
 # Wasteland Remastered PT-BR
 
-Projeto de localização para Wasteland Remastered (GOG, Windows). O catálogo experimental cobre 277 entradas, incluindo criação de personagem, habilidades, patentes, biblioteca, lojas, hospital, combate, abertura clássica, mapa-múndi e trechos da área de Quartz.
+Projeto de localização para Wasteland Remastered (GOG, Windows). A versão de prévia inclui um rascunho amplo em PT-BR, com 3.479 entradas de jogo e 4.031 entradas da interface, do manual e do diário.
 
 ## Aplicativo para Windows x64
 
@@ -71,16 +71,18 @@ Mantenha as chaves, nomes de pessoas e lugares e nomes de armas e itens. Traduza
 
 ## Cobertura e validação
 
+A prévia combina traduções editadas e um lote do Google Tradutor. Os textos do lote passaram por verificações de chave, marcadores, números, referências técnicas e nomes selecionados. Entradas ambíguas foram preservadas para revisão. Você pode corrigir os textos no editor e reaplicar o catálogo.
+
 | Estado em `LogicLookup.xml` | Entradas |
 | --- | ---: |
-| Traduzidas | 277 |
+| Traduzidas | 3.479 |
 | Vazias ou só com espaços | 101 |
-| Não vazias fora do catálogo PT-BR, incluindo códigos e entradas a revisar | 4.621 |
+| Não vazias fora do catálogo PT-BR, incluindo códigos e entradas a revisar | 1.419 |
 | Total | 4.999 |
 
 As sequências de teclas e identificadores das entradas `RMSG068`, `HOS007` e `HOS008` foram preservados. Fragmentos com marcadores de gênero e plural e opções que podem depender de atalhos precisam de revisão em jogo.
 
-O menu principal usa `wr_localization.xml` em `sharedassets0.assets`. O patch cobre 86 chaves na coluna de inglês, incluindo o menu principal, ajustes, salvamento, carregamento, a introdução de um novo jogo e cenas de diálogo. A tabela tem 5.535 linhas de chave, incluindo entradas compartilhadas e textos do diário e do manual. Parte das chaves pode duplicar conteúdo de outros recursos, portanto essa contagem serve para triagem. O teste visual do menu reproduziu a ausência do glifo `õ` na fonte dessa tela, por isso o botão usa **Ajustes**. Os novos textos fora do menu principal precisam de conferência visual.
+O menu principal usa `wr_localization.xml` em `sharedassets0.assets`. O patch cobre 4.031 chaves na coluna de inglês, incluindo o menu principal, ajustes, salvamento, carregamento, a introdução de um novo jogo e cenas de diálogo. A tabela tem 5.535 linhas de chave, incluindo entradas compartilhadas e textos do diário e do manual. Parte das chaves pode duplicar conteúdo de outros recursos, portanto essa contagem serve para triagem. O teste visual do menu reproduziu a ausência do glifo `õ` na fonte dessa tela, por isso o botão usa **Ajustes**. Os novos textos fora do menu principal precisam de conferência visual.
 
 Em uma cópia do recurso GOG, foram verificadas a rejeição de um marcador removido, a aplicação e a releitura do catálogo, a reaplicação com uma edição pessoal e a restauração byte por byte. A cópia com o lote de 89 entradas chegou ao menu principal, que apareceu em inglês. A conferência visual dos textos durante uma partida continua pendente.
 

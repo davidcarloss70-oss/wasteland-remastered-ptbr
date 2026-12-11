@@ -23,6 +23,10 @@ foreach ($arquivo in @('editor.py','lote.py','menu.py','recursos.py','terminal.p
     Copy-Item -LiteralPath (Join-Path $projeto "aplicativo\$arquivo") -Destination (Join-Path $pasta 'aplicativo')
 }
 Copy-Item -LiteralPath (Join-Path $projeto 'traducao\pt-BR.json') -Destination (Join-Path $pasta 'traducao')
+$interface = Join-Path $projeto 'traducao\interface-pt-BR.json'
+if (Test-Path -LiteralPath $interface) {
+    Copy-Item -LiteralPath $interface -Destination (Join-Path $pasta 'traducao')
+}
 Copy-Item -LiteralPath (Join-Path $projeto 'README.md') -Destination $pasta
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $entrada = Join-Path $PSScriptRoot 'Iniciar.cs'

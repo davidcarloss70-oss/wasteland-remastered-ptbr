@@ -1,10 +1,12 @@
 """Localização experimental do menu principal da edição GOG."""
 
+import json
 import re
 import struct
 
-from recursos import Instalacao, RECURSO, substituir_objeto, validar
+from recursos import Instalacao, PROJETO, RECURSO, substituir_objeto, validar
 
+PADRAO_INTERFACE = PROJETO / "traducao" / "interface-pt-BR.json"
 MENU = {
     "New Game": "Novo jogo",
     "Load Game": "Carregar jogo",
@@ -93,6 +95,8 @@ MENU = {
     "CS30_02": "\"Fica no meio do nada, lá no extremo noroeste. Já tentamos catar sucata por lá, mas os robôs são mortais. Demos meia-volta.\"",
     "CS30_03": "Ele olha para vocês de um jeito estranho. \"Se quiserem se aventurar naquelas montanhas, tudo bem. Só não esperem que alguém daqui vá junto. Temos mais juízo que vocês, Rangers.\"",
 }
+if PADRAO_INTERFACE.is_file():
+    MENU = json.loads(PADRAO_INTERFACE.read_text(encoding="utf-8")) | MENU
 
 # Posição do TextAsset na tabela da edição identificada pelo SHA-256.
 LINHA = 588
