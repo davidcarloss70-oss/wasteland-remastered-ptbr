@@ -1,6 +1,6 @@
 # Wasteland Remastered PT-BR
 
-Projeto de localização para Wasteland Remastered (GOG, Windows). O catálogo experimental cobre 89 entradas de criação de personagem, biblioteca, lojas, hospital e mensagens gerais.
+Projeto de localização para Wasteland Remastered (GOG, Windows). O catálogo experimental cobre 124 entradas de criação de personagem, habilidades, biblioteca, lojas, hospital e mensagens gerais.
 
 ## Como abrir
 
@@ -20,16 +20,16 @@ Mantenha as chaves, nomes de pessoas e lugares e nomes de armas e itens. Traduza
 
 | Estado em `LogicLookup.xml` | Entradas |
 | --- | ---: |
-| Traduzidas | 89 |
+| Traduzidas | 124 |
 | Vazias ou só com espaços | 101 |
-| Não vazias fora do catálogo PT-BR, incluindo códigos e entradas a revisar | 4.809 |
+| Não vazias fora do catálogo PT-BR, incluindo códigos e entradas a revisar | 4.774 |
 | Total | 4.999 |
 
 As sequências de teclas e identificadores das entradas `RMSG068`, `HOS007` e `HOS008` foram preservados. Fragmentos com marcadores de gênero e plural e opções que podem depender de atalhos precisam de revisão em jogo.
 
 `JournalConfig.xml` e `ManualConfig.xml` referenciam chaves como `MAN_PARTY_DESC`, ausentes de `LogicLookup.xml`. A origem dos textos dessas chaves e a cobertura da interface do remaster ainda precisam ser investigadas.
 
-Em uma cópia do recurso GOG, foram verificadas a rejeição de um marcador removido, a aplicação e a releitura das 89 traduções, a reaplicação com uma edição pessoal e a restauração byte por byte.
+Em uma cópia do recurso GOG, foram verificadas a rejeição de um marcador removido, a aplicação e a releitura das 124 traduções, a reaplicação com uma edição pessoal e a restauração byte por byte. A cópia com o lote de 89 entradas chegou ao menu principal, que apareceu em inglês. A conferência visual dos textos durante uma partida continua pendente.
 
 | Termo original | PT-BR |
 | --- | --- |
