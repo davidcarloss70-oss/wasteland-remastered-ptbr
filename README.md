@@ -27,7 +27,7 @@ Mantenha as chaves, nomes de pessoas e lugares e nomes de armas e itens. Traduza
 
 As sequências de teclas e identificadores das entradas `RMSG068`, `HOS007` e `HOS008` foram preservados. Fragmentos com marcadores de gênero e plural e opções que podem depender de atalhos precisam de revisão em jogo.
 
-`JournalConfig.xml` e `ManualConfig.xml` referenciam chaves como `MAN_PARTY_DESC`, ausentes de `LogicLookup.xml`. A origem dos textos dessas chaves e a cobertura da interface do remaster ainda precisam ser investigadas.
+O menu principal tem uma tabela de localização separada. As chaves de opções como `New Game` e `Load Game` aparecem em `wr_localization.xml`, um TextAsset em `sharedassets0.assets`. A mesma tabela contém chaves referenciadas por `JournalConfig.xml` e `ManualConfig.xml`, como `MAN_PARTY_DESC`. O aplicador desta versão altera apenas `LogicLookup.xml`, por isso o menu permanece em inglês.
 
 Em uma cópia do recurso GOG, foram verificadas a rejeição de um marcador removido, a aplicação e a releitura das 124 traduções, a reaplicação com uma edição pessoal e a restauração byte por byte. A cópia com o lote de 89 entradas chegou ao menu principal, que apareceu em inglês. A conferência visual dos textos durante uma partida continua pendente.
 
