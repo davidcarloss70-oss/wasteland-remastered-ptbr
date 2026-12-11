@@ -2,6 +2,16 @@
 
 Projeto de localização para Wasteland Remastered (GOG, Windows). O catálogo experimental cobre 174 entradas de criação de personagem, habilidades, patentes, biblioteca, lojas, hospital e mensagens gerais.
 
+## Windows x64 com executáveis
+
+Extraia todo o ZIP para uma pasta. Abra **Instalador-PTBR.exe**, aponte para a instalação GOG e escolha os recursos que quer aplicar ou restaurar. Use **Editor-PTBR.exe** para consultar o original e editar entradas. Os dois executáveis usam o Python e o Tkinter incluídos no pacote. Mantenha as pastas extraídas junto deles.
+
+Para gerar o pacote a partir do repositório, use um CPython x64 com Tkinter e execute no PowerShell:
+
+```powershell
+.\empacotamento\gerar.ps1 -Python (Get-Command python).Source -Saida .\wasteland-ptbr-windows-x64.zip
+```
+
 ## Instalar pelo editor
 
 Baixe ou clone este repositório, abra um terminal na pasta do projeto e use Python 3.10 ou mais recente com Tkinter. O editor funciona diretamente em Python. Feche o jogo, execute `python aplicativo/editor.py` e clique em **Selecionar jogo**. Escolha a pasta que contém `Wasteland Remastered.exe` e clique em **Aplicar PT-BR**. O caminho padrão do GOG Galaxy é `C:\Program Files (x86)\GOG Galaxy\Games\Wasteland Remastered`. Se o Windows bloquear a gravação nessa pasta, execute o terminal como administrador ou use uma cópia gravável do jogo.
@@ -68,7 +78,7 @@ Mantenha as chaves, nomes de pessoas e lugares e nomes de armas e itens. Traduza
 
 As sequências de teclas e identificadores das entradas `RMSG068`, `HOS007` e `HOS008` foram preservados. Fragmentos com marcadores de gênero e plural e opções que podem depender de atalhos precisam de revisão em jogo.
 
-O menu principal usa `wr_localization.xml` em `sharedassets0.assets`. O patch do menu muda seis chaves da coluna de inglês. O jogo exibe cinco botões na tela inicial. A mesma tabela contém textos do diário, do manual e de outras telas que ainda precisam de tradução. O teste visual do menu reproduziu a ausência do glifo `õ` na fonte dessa tela, por isso o botão usa **Ajustes**.
+O menu principal usa `wr_localization.xml` em `sharedassets0.assets`. O patch muda rótulos do menu principal e textos de ajustes, salvamento e carregamento na coluna de inglês. A tabela tem 5.535 linhas de chave, incluindo entradas compartilhadas e textos do diário e do manual. Parte das chaves pode duplicar conteúdo de outros recursos, portanto essa contagem serve para triagem. O teste visual do menu reproduziu a ausência do glifo `õ` na fonte dessa tela, por isso o botão usa **Ajustes**. Os novos textos fora do menu principal precisam de conferência visual.
 
 Em uma cópia do recurso GOG, foram verificadas a rejeição de um marcador removido, a aplicação e a releitura do catálogo, a reaplicação com uma edição pessoal e a restauração byte por byte. A cópia com o lote de 89 entradas chegou ao menu principal, que apareceu em inglês. A conferência visual dos textos durante uma partida continua pendente.
 
