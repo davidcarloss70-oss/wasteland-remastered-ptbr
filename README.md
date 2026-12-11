@@ -1,20 +1,27 @@
 # Wasteland Remastered PT-BR
 
-Projeto de localização para Wasteland Remastered (GOG, Windows). A versão de prévia inclui um rascunho amplo em PT-BR, com 3.479 entradas de jogo e 4.031 entradas da interface, do manual e do diário.
+Projeto de localização para Wasteland Remastered (GOG, Windows). A versão de prévia inclui um rascunho amplo em PT-BR, com 4.342 entradas de jogo e 4.493 entradas da interface, do manual e do diário.
 
 ## Aplicativo para Windows x64
 
-Extraia todo o ZIP e abra **Wasteland-PTBR.exe**. Selecione a instalação GOG para aplicar a tradução, restaurar o inglês ou editar entradas no mesmo aplicativo. O pacote inclui Python e Tkinter. Mantenha as pastas extraídas junto do executável.
+[Baixar Wasteland-PTBR.exe](https://github.com/davidcarloss70-oss/wasteland-remastered-ptbr/raw/refs/heads/main/Wasteland-PTBR.exe)
 
-Para gerar o pacote a partir do repositório, use um CPython x64 com Tkinter e execute no PowerShell:
+1. Feche o jogo. Salve **Wasteland-PTBR.exe** em qualquer pasta e abra com dois cliques. Aguarde a janela aparecer. O aplicativo prepara os arquivos em uma pasta temporária e os remove ao fechar.
+2. Confira o caminho mostrado na janela. Se necessário, clique em **Selecionar jogo** e escolha a pasta que contém o arquivo `Wasteland Remastered.exe`.
+3. Clique em **Aplicar PT-BR** e confirme que o jogo está fechado. Espere a mensagem de conclusão. Abra o jogo com o idioma **English** selecionado. O aplicativo substitui os textos dessa opção.
+4. Para desfazer, feche o jogo, abra o mesmo aplicativo e clique em **Restaurar inglês**. Você pode aplicar o português novamente quando quiser.
+
+Não é preciso instalar Python ou extrair um ZIP. Se aparecer um aviso sobre caminhos de 260 caracteres, confira se abriu a versão atual do executável. Ela escolhe uma pasta de trabalho curta entre TMP, TEMP e LOCALAPPDATA.
+
+## Compilar pelo código-fonte (opcional)
+
+Use uma instalação do CPython x64 com Tkinter, fora de um ambiente virtual. Escolha um destino novo.
 
 ```powershell
-.\empacotamento\gerar.ps1 -Python (Get-Command python).Source -Saida .\wasteland-ptbr-windows-x64.zip
+.\empacotamento\gerar.ps1 -Python (Get-Command python).Source -Saida .\MinhaTraducao.exe
 ```
 
-## Instalar pelo editor
-
-Baixe ou clone este repositório, abra um terminal na pasta do projeto e use Python 3.10 ou mais recente com Tkinter. O editor funciona diretamente em Python. Feche o jogo, execute `python aplicativo/editor.py` e clique em **Selecionar jogo**. Escolha a pasta que contém `Wasteland Remastered.exe` e clique em **Aplicar PT-BR**. O caminho padrão do GOG Galaxy é `C:\Program Files (x86)\GOG Galaxy\Games\Wasteland Remastered`. Se o Windows bloquear a gravação nessa pasta, execute o terminal como administrador ou use uma cópia gravável do jogo.
+## Editar e reaplicar
 
 - **Salvar edição** grava a preferência local da entrada. Deixe o campo vazio para remover a preferência e voltar ao texto do catálogo distribuído, quando disponível.
 - **Textos do jogo** e **Interface e manual** selecionam o recurso que o editor mostra. **Importar JSON** valida e mescla um rascunho com suas edições pessoais no recurso selecionado.
@@ -23,9 +30,9 @@ Baixe ou clone este repositório, abra um terminal na pasta do projeto e use Pyt
 
 O aplicativo reconhece a edição GOG pela assinatura SHA-256 do recurso original. Os textos sem tradução continuam em inglês. Você precisa de uma instalação própria do jogo para aplicar o catálogo.
 
-## Instalar sem abrir o editor
+## Instalar pelo terminal com o código-fonte
 
-Com o jogo fechado, execute no PowerShell da pasta do projeto:
+Para os dois métodos manuais, baixe o código-fonte e instale Python 3.10 ou mais recente. Com o jogo fechado, execute no PowerShell da pasta do projeto:
 
 ```powershell
 $jogo = 'C:\Program Files (x86)\GOG Galaxy\Games\Wasteland Remastered'
@@ -38,7 +45,7 @@ Para voltar ao inglês, execute `python aplicativo/terminal.py restaurar "$jogo"
 
 ## Instalar por cópia manual
 
-1. Feche o jogo. Comece com o recurso original em inglês. Guarde uma cópia de `Wasteland Remastered_Data\resources.assets` em outra pasta.
+1. No PowerShell, defina `$jogo` como no exemplo anterior. Feche o jogo. Comece com o recurso original em inglês. Guarde uma cópia de `Wasteland Remastered_Data\resources.assets` em outra pasta.
 2. Gere o recurso traduzido a partir da sua instalação com `python aplicativo/terminal.py exportar "$jogo" --saida "$env:TEMP\wasteland-ptbr-export"`. O comando gera `Wasteland Remastered_Data\resources.assets` na pasta de saída.
 3. Copie o `resources.assets` gerado para a pasta `Wasteland Remastered_Data` da instalação e confirme a substituição. Abra o jogo.
 4. Para desfazer essa instalação, feche o jogo e copie o arquivo original que você guardou de volta para o mesmo lugar.
@@ -71,20 +78,20 @@ Mantenha as chaves, nomes de pessoas e lugares e nomes de armas e itens. Traduza
 
 ## Cobertura e validação
 
-A prévia combina traduções editadas e um lote do Google Tradutor. Os textos do lote passaram por verificações de chave, marcadores, números, referências técnicas e nomes selecionados. Entradas ambíguas foram preservadas para revisão. Você pode corrigir os textos no editor e reaplicar o catálogo.
+A prévia combina traduções editadas e um lote do Google Tradutor. Os textos passaram por validação de chaves e marcadores, com revisão parcial de senhas, números, referências e nomes. Algumas medidas foram convertidas para o sistema métrico. Entradas ambíguas foram preservadas para revisão. Você pode corrigir os textos no editor e reaplicar o catálogo.
 
 | Estado em `LogicLookup.xml` | Entradas |
 | --- | ---: |
-| Traduzidas | 3.479 |
+| Traduzidas | 4.342 |
 | Vazias ou só com espaços | 101 |
-| Não vazias fora do catálogo PT-BR, incluindo códigos e entradas a revisar | 1.419 |
+| Não vazias fora do catálogo PT-BR, incluindo códigos e entradas a revisar | 556 |
 | Total | 4.999 |
 
 As sequências de teclas e identificadores das entradas `RMSG068`, `HOS007` e `HOS008` foram preservados. Fragmentos com marcadores de gênero e plural e opções que podem depender de atalhos precisam de revisão em jogo.
 
-O menu principal usa `wr_localization.xml` em `sharedassets0.assets`. O patch cobre 4.031 chaves na coluna de inglês, incluindo o menu principal, ajustes, salvamento, carregamento, a introdução de um novo jogo e cenas de diálogo. A tabela tem 5.535 linhas de chave, incluindo entradas compartilhadas e textos do diário e do manual. Parte das chaves pode duplicar conteúdo de outros recursos, portanto essa contagem serve para triagem. O teste visual do menu reproduziu a ausência do glifo `õ` na fonte dessa tela, por isso o botão usa **Ajustes**. Os novos textos fora do menu principal precisam de conferência visual.
+O menu principal usa `wr_localization.xml` em `sharedassets0.assets`. O patch cobre 4.493 chaves na coluna de inglês, incluindo o menu principal, ajustes, salvamento, carregamento, a introdução de um novo jogo e cenas de diálogo. A tabela tem 5.535 linhas de chave, incluindo entradas compartilhadas e textos do diário e do manual. Parte das chaves pode duplicar conteúdo de outros recursos, portanto essa contagem serve para triagem. O teste visual do menu reproduziu a ausência do glifo `õ` na fonte dessa tela, por isso o botão usa **Ajustes**. Os novos textos fora do menu principal precisam de conferência visual.
 
-Em uma cópia do recurso GOG, foram verificadas a rejeição de um marcador removido, a aplicação e a releitura do catálogo, a reaplicação com uma edição pessoal e a restauração byte por byte. A cópia com o lote de 89 entradas chegou ao menu principal, que apareceu em inglês. A conferência visual dos textos durante uma partida continua pendente.
+Em uma cópia do recurso GOG, foram verificadas a rejeição de um marcador removido, a aplicação e a releitura do catálogo, a reaplicação com uma edição pessoal e a restauração byte por byte. O teste da versão atual verificou os dois catálogos na cópia da edição GOG, incluindo uma edição pessoal no menu e a reaplicação depois da restauração. A conferência visual dos textos durante uma partida continua pendente.
 
 | Termo original | PT-BR |
 | --- | --- |

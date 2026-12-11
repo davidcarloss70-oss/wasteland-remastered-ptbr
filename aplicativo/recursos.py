@@ -14,7 +14,7 @@ RECURSO = Path("Wasteland Remastered_Data") / "resources.assets"
 PROJETO = Path(__file__).resolve().parent.parent
 PADRAO = PROJETO / "traducao" / "pt-BR.json"
 MARCADORES = re.compile(
-    r"\[[^\[\]\r\n]+\]|\{[^{}\r\n]+\}|<[^<>\r\n]+>"
+    r"@#[^#\r\n]+#|\[[^\[\]\r\n]+\]|\{[^{}\r\n]+\}|<[^<>\r\n]+>"
     r"|%(?:[A-Za-z_]\w*|\d+|%)?|\\(?:[A-Za-z]|\\)|[\r\n\t$]"
 )
 ENTRADA = re.compile(rb"<key>([^<]+)</key>\s*<orig>(.*?)</orig>", re.S)

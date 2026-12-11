@@ -113,7 +113,8 @@ class Editor(ttk.Frame):
         self.chave = None
         self.preencher("")
         self.filtrar()
-        self.status.set(f"{len(fonte):,} entradas em {self.jogo}")
+        total = len(self.padrao.keys() | edicoes.keys())
+        self.status.set(f"{total} entradas em PT-BR disponíveis. Pasta do jogo: {self.jogo}")
 
     @staticmethod
     def ler_edicoes(instalacao):
@@ -160,7 +161,7 @@ class Editor(ttk.Frame):
         gravar(self.instalacao.edicoes, json_bytes(edicoes))
         self.edicoes = edicoes
         self.preencher(self.chave)
-        self.status.set(f"Edição salva • {self.chave}")
+        self.status.set(f"Edição salva em {self.chave}. Clique em Aplicar PT-BR para atualizar o jogo.")
 
     def importar(self):
         if self.instalacao is None:
