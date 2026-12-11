@@ -1,6 +1,6 @@
 # Wasteland Remastered PT-BR
 
-Projeto de localização para Wasteland Remastered (GOG, Windows). O catálogo experimental cobre 218 entradas de criação de personagem, habilidades, patentes, biblioteca, lojas, hospital, combate e abertura clássica.
+Projeto de localização para Wasteland Remastered (GOG, Windows). O catálogo experimental cobre 277 entradas, incluindo criação de personagem, habilidades, patentes, biblioteca, lojas, hospital, combate, abertura clássica, mapa-múndi e trechos da área de Quartz.
 
 ## Aplicativo para Windows x64
 
@@ -70,9 +70,9 @@ Mantenha as chaves, nomes de pessoas e lugares e nomes de armas e itens. Traduza
 
 | Estado em `LogicLookup.xml` | Entradas |
 | --- | ---: |
-| Traduzidas | 218 |
+| Traduzidas | 277 |
 | Vazias ou só com espaços | 101 |
-| Não vazias fora do catálogo PT-BR, incluindo códigos e entradas a revisar | 4.680 |
+| Não vazias fora do catálogo PT-BR, incluindo códigos e entradas a revisar | 4.621 |
 | Total | 4.999 |
 
 As sequências de teclas e identificadores das entradas `RMSG068`, `HOS007` e `HOS008` foram preservados. Fragmentos com marcadores de gênero e plural e opções que podem depender de atalhos precisam de revisão em jogo.
