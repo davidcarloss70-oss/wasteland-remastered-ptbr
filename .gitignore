@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.assets
+*.exe
+*.dll
+backup/
+personalizacao.json
+*.zip
+*.bundle
+*.resS
+*.resource
+LogicLookup.xml
+patch.sha256
