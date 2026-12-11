@@ -15,6 +15,7 @@ class Editor(ttk.Frame):
         super().__init__(janela, padding=12)
         self.pack(fill="both", expand=True)
         self.instalacao = None
+        self.jogo = None
         self.fonte = {}
         self.edicoes = {}
         self.chave = None
@@ -30,8 +31,6 @@ class Editor(ttk.Frame):
             ("Salvar edição", self.salvar),
             ("Aplicar PT-BR", self.aplicar),
             ("Restaurar inglês", self.restaurar),
-            ("Aplicar menu PT-BR", self.aplicar_menu),
-            ("Restaurar menu", self.restaurar_menu),
         ):
             ttk.Button(barra, text=rotulo, command=lambda fn=acao: self.executar(fn)).pack(
                 side="left", padx=(0, 8)
@@ -85,6 +84,7 @@ class Editor(ttk.Frame):
         if instalacao.edicoes.exists():
             edicoes = json.loads(instalacao.edicoes.read_text(encoding="utf-8"))
         self.instalacao, self.fonte, self.edicoes = instalacao, fonte, edicoes
+        self.jogo = pasta
         self.chave = None
         self.preencher("")
         self.filtrar()
@@ -129,32 +129,53 @@ class Editor(ttk.Frame):
         self.status.set(f"Edição salva • {self.chave}")
 
     def aplicar(self):
-        if self.instalacao is None:
-            raise ValueError("Selecione a instalação GOG.")
-        if messagebox.askyesno("Aplicar PT-BR", "O jogo está fechado?"):
-            self.instalacao.aplicar(self.padrao | self.edicoes)
-            self.status.set(f"Catálogo aplicado • Backup em {self.instalacao.backup.parent}")
+        self.alterar_recursos(restaurar=False)
 
     def restaurar(self):
-        if self.instalacao is None:
-            raise ValueError("Selecione a instalação GOG.")
-        if messagebox.askyesno("Restaurar inglês", "O jogo está fechado?"):
-            self.instalacao.restaurar()
-            self.status.set("Arquivo original em inglês restaurado.")
+        self.alterar_recursos(restaurar=True)
 
-    def aplicar_menu(self):
+    def alterar_recursos(self, restaurar):
         if self.instalacao is None:
             raise ValueError("Selecione a instalação GOG.")
-        if messagebox.askyesno("Aplicar menu PT-BR", "O jogo está fechado?"):
-            InstalacaoMenu(self.instalacao.arquivo.parent.parent).aplicar(MENU)
-            self.status.set("Menu PT-BR aplicado. Selecione inglês nas opções de idioma do jogo.")
+        if not messagebox.askyesno("Wasteland Remastered PT-BR", "O jogo está fechado?"):
+            return
 
-    def restaurar_menu(self):
-        if self.instalacao is None:
-            raise ValueError("Selecione a instalação GOG.")
-        if messagebox.askyesno("Restaurar menu", "O jogo está fechado?"):
-            InstalacaoMenu(self.instalacao.arquivo.parent.parent).restaurar()
-            self.status.set("Arquivo original do menu restaurado.")
+        preparo = []
+        for instalacao, traducoes in (
+            (self.instalacao, self.padrao | self.edicoes),
+            (InstalacaoMenu(self.jogo), MENU),
+        ):
+            atual, original = instalacao.carregar()
+            destino = original if restaurar else instalacao.montar(original, traducoes)
+            preparo.append((instalacao, atual, original, destino))
+
+        gravados = []
+        try:
+            for instalacao, atual, original, destino in preparo:
+                if atual == destino:
+                    continue
+                if restaurar:
+                    if instalacao.arquivo.read_bytes() != atual:
+                        raise ValueError("O jogo mudou durante a operação.")
+                    gravar(instalacao.arquivo, destino)
+                else:
+                    instalacao.gravar_patch(atual, original, destino)
+                gravados.append((instalacao, atual, destino))
+        except (OSError, ValueError) as erro:
+            for instalacao, atual, destino in reversed(gravados):
+                try:
+                    if instalacao.arquivo.read_bytes() != destino:
+                        raise ValueError("O recurso foi alterado durante a operação.")
+                    gravar(instalacao.arquivo, atual)
+                except (OSError, ValueError) as reversao:
+                    raise ValueError(
+                        f"{erro} | Falha ao reverter {instalacao.arquivo.name}: {reversao}"
+                    ) from erro
+            raise
+        self.status.set(
+            "Textos e menu originais restaurados." if restaurar else
+            "Textos e menu aplicados. Use inglês nas opções de idioma do jogo."
+        )
 
 
 if __name__ == "__main__":

@@ -133,10 +133,35 @@ def substituir_objeto(original, linha, base, cabecalho, conteudo):
     return patch
 
 
+def recuperar_original(atual, linha, base, cabecalho, tamanho, assinatura):
+    """Recupera uma exportação manual se o original reconstruído passar no SHA-256."""
+    deslocamento, _ = struct.unpack_from("<II", atual, linha + 8)
+    if len(atual) <= tamanho or base + deslocamento < tamanho:
+        raise ValueError("O recurso não contém uma tradução recuperável.")
+    original = bytearray(atual[:tamanho])
+    inicio = original.find(cabecalho, base)
+    if inicio < 0 or inicio + len(cabecalho) + 4 > tamanho:
+        raise ValueError("Objeto original ausente no recurso traduzido.")
+    comprimento, = struct.unpack_from("<I", original, inicio + len(cabecalho))
+    tamanho_objeto = len(cabecalho) + 4 + ((comprimento + 3) & ~3)
+    struct.pack_into(">I", original, 4, tamanho)
+    struct.pack_into("<II", original, linha + 8, inicio - base, tamanho_objeto)
+    if sha(original) != assinatura:
+        raise ValueError("O original reconstruído não corresponde à edição GOG.")
+    conteudo = base + deslocamento + len(cabecalho)
+    tamanho_novo, = struct.unpack_from("<I", atual, conteudo)
+    inicio_novo = conteudo + 4
+    if substituir_objeto(original, linha, base, cabecalho,
+                         atual[inicio_novo:inicio_novo + tamanho_novo]) != atual:
+        raise ValueError("O recurso tem alterações fora do objeto de tradução.")
+    return bytes(original)
+
+
 class Instalacao:
     recurso = RECURSO
     assinatura_original = ORIGINAL
     montar = staticmethod(gerar)
+    tamanho_original = 153984112
 
     def __init__(self, jogo):
         self.arquivo = jogo.resolve() / self.recurso
@@ -152,16 +177,28 @@ class Instalacao:
         assinatura = sha(atual)
         if assinatura == self.assinatura_original:
             return atual, atual
-        if not self.backup.is_file() or not self.ultimo.is_file():
-            raise ValueError("Versão GOG incompatível ou já modificada.")
-        original = self.backup.read_bytes()
-        if sha(original) != self.assinatura_original or assinatura not in self.ultimo.read_text().splitlines():
-            raise ValueError("O arquivo do jogo ou o backup mudou. Operação interrompida.")
+        if self.backup.is_file() and self.ultimo.is_file():
+            original = self.backup.read_bytes()
+            if sha(original) == self.assinatura_original and assinatura in self.ultimo.read_text().splitlines():
+                return atual, original
+        try:
+            linha, base, cabecalho = self.localizar_objeto(atual)
+            original = recuperar_original(
+                atual, linha, base, cabecalho, self.tamanho_original, self.assinatura_original,
+            )
+        except (ValueError, IndexError, struct.error) as erro:
+            raise ValueError("Versão GOG incompatível ou modificação não reconhecida.") from erro
         return atual, original
+
+    def localizar_objeto(self, atual):
+        return catalogo(atual)[:3]
 
     def aplicar(self, traducoes):
         atual, original = self.carregar()
         patch = self.montar(original, traducoes)
+        self.gravar_patch(atual, original, patch)
+
+    def gravar_patch(self, atual, original, patch):
         gravar(self.backup, original)
         self.salvar_fonte(original)
         gravar(self.ultimo, f"{sha(atual)}\n{sha(patch)}\n".encode())

@@ -2,9 +2,9 @@
 
 Projeto de localização para Wasteland Remastered (GOG, Windows). O catálogo experimental cobre 174 entradas de criação de personagem, habilidades, patentes, biblioteca, lojas, hospital e mensagens gerais.
 
-## Windows x64 com executáveis
+## Aplicativo para Windows x64
 
-Extraia todo o ZIP para uma pasta. Abra **Instalador-PTBR.exe**, aponte para a instalação GOG e escolha os recursos que quer aplicar ou restaurar. Use **Editor-PTBR.exe** para consultar o original e editar entradas. Os dois executáveis usam o Python e o Tkinter incluídos no pacote. Mantenha as pastas extraídas junto deles.
+Extraia todo o ZIP e abra **Wasteland-PTBR.exe**. Selecione a instalação GOG para aplicar a tradução, restaurar o inglês ou editar entradas no mesmo aplicativo. O pacote inclui Python e Tkinter. Mantenha as pastas extraídas junto do executável.
 
 Para gerar o pacote a partir do repositório, use um CPython x64 com Tkinter e execute no PowerShell:
 
@@ -17,9 +17,8 @@ Para gerar o pacote a partir do repositório, use um CPython x64 com Tkinter e e
 Baixe ou clone este repositório, abra um terminal na pasta do projeto e use Python 3.10 ou mais recente com Tkinter. O editor funciona diretamente em Python. Feche o jogo, execute `python aplicativo/editor.py` e clique em **Selecionar jogo**. Escolha a pasta que contém `Wasteland Remastered.exe` e clique em **Aplicar PT-BR**. O caminho padrão do GOG Galaxy é `C:\Program Files (x86)\GOG Galaxy\Games\Wasteland Remastered`. Se o Windows bloquear a gravação nessa pasta, execute o terminal como administrador ou use uma cópia gravável do jogo.
 
 - **Salvar edição** grava a preferência local da entrada. Deixe o campo vazio para remover a preferência e voltar ao texto do catálogo distribuído, quando disponível.
-- **Aplicar PT-BR** combina o catálogo distribuído com suas edições e guarda o recurso original e o XML extraído em `%LOCALAPPDATA%\WastelandRemasteredPTBR`.
-- **Restaurar inglês** recupera o arquivo original da instalação. As edições são mantidas no aplicativo.
-- **Aplicar menu PT-BR** traduz os botões do menu principal. Selecione inglês no jogo para usar essa tradução experimental. **Restaurar menu** recupera o recurso original desse menu.
+- **Aplicar PT-BR** aplica os textos do jogo e o menu. As edições pessoais se somam ao catálogo distribuído, e os recursos originais são guardados em `%LOCALAPPDATA%\WastelandRemasteredPTBR`. Selecione inglês no jogo para exibir o menu traduzido.
+- **Restaurar inglês** recupera os dois recursos originais. Suas edições continuam salvas para a próxima aplicação.
 
 O aplicativo reconhece a edição GOG pela assinatura SHA-256 do recurso original. Os textos sem tradução continuam em inglês. Você precisa de uma instalação própria do jogo para aplicar o catálogo.
 
@@ -43,7 +42,7 @@ Para voltar ao inglês, execute `python aplicativo/terminal.py restaurar "$jogo"
 3. Copie o `resources.assets` gerado para a pasta `Wasteland Remastered_Data` da instalação e confirme a substituição. Abra o jogo.
 4. Para desfazer essa instalação, feche o jogo e copie o arquivo original que você guardou de volta para o mesmo lugar.
 
-O arquivo `traducao/pt-BR.json` vem junto com o editor e serve de entrada para gerar o recurso. Após uma instalação por cópia manual, restaure o backup manual antes de passar a usar o botão de aplicação do editor.
+O arquivo `traducao/pt-BR.json` vem junto com o editor e serve de entrada para gerar o recurso. O aplicativo consegue recuperar o original de uma exportação manual deste projeto quando a reconstrução corresponde ao SHA-256 conhecido da edição GOG.
 
 Para instalar também o menu manualmente, guarde o `Wasteland Remastered_Data\sharedassets0.assets` original e repita a exportação com `--menu`. Copie o `sharedassets0.assets` gerado para `Wasteland Remastered_Data`. Para desfazer, recoloque a sua cópia do arquivo original.
 

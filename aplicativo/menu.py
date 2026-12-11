@@ -97,6 +97,10 @@ class InstalacaoMenu(Instalacao):
     recurso = RECURSO.with_name("sharedassets0.assets")
     assinatura_original = "c3600bafdbbe708cab50623ced9aa92493aa46165c2b1d451c29f6417a8418c9"
     montar = staticmethod(gerar_menu)
+    tamanho_original = 3661100
+
+    def localizar_objeto(self, atual):
+        return LINHA, ler_recurso(atual)[0], CABECALHO
 
     def salvar_fonte(self, original):
         # O backup do recurso já contém a tabela original.

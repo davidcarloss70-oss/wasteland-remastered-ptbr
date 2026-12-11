@@ -10,17 +10,13 @@ internal static class Iniciar
     {
         string pasta = AppDomain.CurrentDomain.BaseDirectory;
         string python = Path.Combine(pasta, "runtime", "pythonw.exe");
-#if EDITOR
         string entrada = "editor.py";
-#else
-        string entrada = "instalador.py";
-#endif
         string script = Path.Combine(pasta, "aplicativo", entrada);
         try
         {
             if (!File.Exists(python) || !File.Exists(script))
                 throw new IOException("Extraia todos os arquivos do ZIP para a mesma pasta.");
-            var processo = new ProcessStartInfo(python, "-I \"" + script + "\"")
+            var processo = new ProcessStartInfo(python)
             {
                 WorkingDirectory = pasta,
                 UseShellExecute = false
