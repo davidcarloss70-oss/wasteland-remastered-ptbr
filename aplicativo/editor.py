@@ -229,7 +229,7 @@ class Editor(ttk.Frame):
             raise
         self.status.set(
             "Textos e menu originais restaurados." if restaurar else
-            "Textos e menu aplicados. Use inglês nas opções de idioma do jogo."
+            "Textos, menu e fontes PT-BR aplicados. Use inglês nas opções de idioma do jogo."
         )
 
 

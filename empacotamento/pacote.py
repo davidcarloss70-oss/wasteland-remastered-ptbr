@@ -14,6 +14,6 @@ with ZipFile(sys.argv[1], "x", ZIP_DEFLATED) as pacote:
                 pacote.write(arquivo, Path("runtime") / relativo)
     for arquivo in [*runtime.glob("*.dll"), runtime / "pythonw.exe", runtime / "LICENSE.txt"]:
         pacote.write(arquivo, "runtime/" + arquivo.name)
-    for nome in ("aplicativo/editor.py", "aplicativo/menu.py", "aplicativo/recursos.py",
+    for nome in ("aplicativo/fontes.py", "aplicativo/editor.py", "aplicativo/menu.py", "aplicativo/recursos.py",
                  "traducao/pt-BR.json", "traducao/interface-pt-BR.json"):
         pacote.write(projeto / nome, nome)

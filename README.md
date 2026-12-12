@@ -21,6 +21,10 @@ Use uma instalação do CPython x64 com Tkinter, fora de um ambiente virtual. Es
 .\empacotamento\gerar.ps1 -Python (Get-Command python).Source -Saida .\MinhaTraducao.exe
 ```
 
+## Atualizar a tradução e corrigir acentos
+
+Feche o jogo, abra o executável atualizado e clique novamente em **Aplicar PT-BR**. Não é necessário voltar ao inglês antes. O editor preserva as edições pessoais. A atualização usa os arquivos `.resS` originais do jogo para criar os caracteres com til, sem modificar esses arquivos ou instalar fontes no Windows. **Restaurar inglês** também restaura as fontes originais.
+
 ## Editar e reaplicar
 
 - **Salvar edição** grava a preferência local da entrada. Deixe o campo vazio para remover a preferência e voltar ao texto do catálogo distribuído, quando disponível.
@@ -89,7 +93,7 @@ A prévia combina traduções editadas e um lote do Google Tradutor. Os textos p
 
 As sequências de teclas e identificadores das entradas `RMSG068`, `HOS007` e `HOS008` foram preservados. Fragmentos com marcadores de gênero e plural e opções que podem depender de atalhos precisam de revisão em jogo.
 
-O menu principal usa `wr_localization.xml` em `sharedassets0.assets`. O patch cobre 4.493 chaves na coluna de inglês, incluindo o menu principal, ajustes, salvamento, carregamento, a introdução de um novo jogo e cenas de diálogo. A tabela tem 5.535 linhas de chave, incluindo entradas compartilhadas e textos do diário e do manual. Parte das chaves pode duplicar conteúdo de outros recursos, portanto essa contagem serve para triagem. O teste visual do menu reproduziu a ausência do glifo `õ` na fonte dessa tela, por isso o botão usa **Ajustes**. Os novos textos fora do menu principal precisam de conferência visual.
+O menu principal usa `wr_localization.xml` em `sharedassets0.assets`. O patch cobre 4.493 chaves na coluna de inglês, incluindo o menu principal, ajustes, salvamento, carregamento, a introdução de um novo jogo e cenas de diálogo. A tabela tem 5.535 linhas de chave, incluindo entradas compartilhadas e textos do diário e do manual. Parte das chaves pode duplicar conteúdo de outros recursos, portanto essa contagem serve para triagem. O aplicativo acrescenta ã, õ, Ã e Õ às fontes Consolas e Franklin Gothic Demi Cond da edição GOG. O menu passou a exibir **Opções**. Os novos textos fora do menu principal precisam de conferência visual.
 
 Em uma cópia do recurso GOG, foram verificadas a rejeição de um marcador removido, a aplicação e a releitura do catálogo, a reaplicação com uma edição pessoal e a restauração byte por byte. O teste da versão atual verificou os dois catálogos na cópia da edição GOG, incluindo uma edição pessoal no menu e a reaplicação depois da restauração. A conferência visual dos textos durante uma partida continua pendente.
 

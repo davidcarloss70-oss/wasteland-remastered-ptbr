@@ -1,4 +1,5 @@
 """Leitura e aplicação do catálogo na edição GOG identificada."""
+import fontes
 import hashlib
 import json
 import os
@@ -133,7 +134,7 @@ def substituir_objeto(original, linha, base, cabecalho, conteudo):
     return patch
 
 
-def recuperar_original(atual, linha, base, cabecalho, tamanho, assinatura):
+def recuperar_original(atual, linha, base, cabecalho, tamanho, assinatura, arquivo):
     """Recupera uma exportação manual se o original reconstruído passar no SHA-256."""
     deslocamento, _ = struct.unpack_from("<II", atual, linha + 8)
     if len(atual) <= tamanho or base + deslocamento < tamanho:
@@ -146,13 +147,19 @@ def recuperar_original(atual, linha, base, cabecalho, tamanho, assinatura):
     tamanho_objeto = len(cabecalho) + 4 + ((comprimento + 3) & ~3)
     struct.pack_into(">I", original, 4, tamanho)
     struct.pack_into("<II", original, linha + 8, inicio - base, tamanho_objeto)
+    com_fonte = sha(original) != assinatura
+    if com_fonte:
+        fontes.desfazer_tabela(original, base)
     if sha(original) != assinatura:
         raise ValueError("O original reconstruído não corresponde à edição GOG.")
     conteudo = base + deslocamento + len(cabecalho)
     tamanho_novo, = struct.unpack_from("<I", atual, conteudo)
     inicio_novo = conteudo + 4
-    if substituir_objeto(original, linha, base, cabecalho,
-                         atual[inicio_novo:inicio_novo + tamanho_novo]) != atual:
+    esperado = substituir_objeto(original, linha, base, cabecalho,
+                         atual[inicio_novo:inicio_novo + tamanho_novo])
+    if com_fonte:
+        fontes.incluir(esperado, original, arquivo)
+    if esperado != atual:
         raise ValueError("O recurso tem alterações fora do objeto de tradução.")
     return bytes(original)
 
@@ -160,7 +167,11 @@ def recuperar_original(atual, linha, base, cabecalho, tamanho, assinatura):
 class Instalacao:
     recurso = RECURSO
     assinatura_original = ORIGINAL
-    montar = staticmethod(gerar)
+    gerar_textos = staticmethod(gerar)
+
+    def montar(self, original, traducoes):
+        patch = self.gerar_textos(original, traducoes)
+        return fontes.incluir(patch, original, self.arquivo)
     tamanho_original = 153984112
 
     def __init__(self, jogo):
@@ -184,7 +195,7 @@ class Instalacao:
         try:
             linha, base, cabecalho = self.localizar_objeto(atual)
             original = recuperar_original(
-                atual, linha, base, cabecalho, self.tamanho_original, self.assinatura_original,
+                atual, linha, base, cabecalho, self.tamanho_original, self.assinatura_original, self.arquivo,
             )
         except (ValueError, IndexError, struct.error) as erro:
             raise ValueError("Versão GOG incompatível ou modificação não reconhecida.") from erro

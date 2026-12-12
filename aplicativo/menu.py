@@ -10,8 +10,8 @@ PADRAO_INTERFACE = PROJETO / "traducao" / "interface-pt-BR.json"
 MENU = {
     "New Game": "Novo jogo",
     "Load Game": "Carregar jogo",
-    "Options": "Ajustes",
-    "Settings": "Ajustes",
+    "Options": "Opções",
+    "Settings": "Opções",
     "Credits": "Créditos",
     "Quit": "Sair",
     "MAN_PARTY": "GRUPO",
@@ -54,7 +54,7 @@ MENU = {
     "Fullscreen": "Tela cheia",
     "Shadows": "Sombras",
     "Text Scroll Speed": "Velocidade do texto",
-    "SETTINGS": "AJUSTES",
+    "SETTINGS": "OPÇÕES",
     "Resume": "Continuar",
     "Help": "Ajuda",
     "Load": "Carregar",
@@ -184,7 +184,7 @@ def gerar_menu(original, traducoes):
 class InstalacaoMenu(Instalacao):
     recurso = RECURSO.with_name("sharedassets0.assets")
     assinatura_original = "c3600bafdbbe708cab50623ced9aa92493aa46165c2b1d451c29f6417a8418c9"
-    montar = staticmethod(gerar_menu)
+    gerar_textos = staticmethod(gerar_menu)
     tamanho_original = 3661100
 
     def localizar_objeto(self, atual):
