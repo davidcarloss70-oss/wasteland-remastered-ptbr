@@ -5,6 +5,10 @@ using System.IO.Compression;
 using System.Reflection;
 using System.Windows.Forms;
 
+[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyProduct("Wasteland Remastered PT-BR")]
+
 internal static class Iniciar
 {
     [STAThread]

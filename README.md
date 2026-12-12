@@ -1,6 +1,6 @@
 # Wasteland Remastered PT-BR
 
-Projeto de localização para Wasteland Remastered (GOG, Windows). A versão de prévia inclui um rascunho amplo em PT-BR, com 4.342 entradas de jogo e 4.493 entradas da interface, do manual e do diário.
+Projeto de localização para Wasteland Remastered (GOG, Windows). A **versão 1.0** inclui 4.373 entradas do jogo e 4.251 da interface, do manual e do diário. A tradução combina texto revisado e tradução automática. Ainda podem aparecer trechos em inglês ou frases que precisem de ajuste durante a partida.
 
 ## Aplicativo para Windows x64
 
@@ -78,24 +78,28 @@ Para a interface e o manual, acrescente `--interface` e use um arquivo de saída
 
 ## Curadoria
 
-Mantenha as chaves, nomes de pessoas e lugares e nomes de armas e itens. Traduza diálogos, textos de interface e descrições após verificar o contexto de cada entrada. O validador exige a mesma sequência de marcadores, como `[PN]`, `%price`, `$` e `\n`. A preservação de nomes depende de revisão editorial. A exibição de acentos, o espaço disponível, os comandos de interação e a cobertura de outros recursos ainda precisam de testes dentro do jogo.
+Preserve nomes de personagens, cidades, locais importantes, inimigos, armas e itens especiais. Use o nome original para encontrar referências em guias. Traduza profissões, funções comuns e objetos do cotidiano. Em charadas e conversas, use as respostas em inglês quando o jogo pedir uma palavra digitada. Não altere senhas entre as marcas de cor. Traduza diálogos, textos de interface e descrições após verificar o contexto de cada entrada. O validador exige a mesma sequência de marcadores, como `[PN]`, `%price`, `$` e `\n`. A preservação de nomes depende de revisão editorial. A exibição de acentos, o espaço disponível, os comandos de interação e a cobertura de outros recursos ainda precisam de testes dentro do jogo.
 
 ## Cobertura e validação
 
-A prévia combina traduções editadas e um lote do Google Tradutor. Os textos passaram por validação de chaves e marcadores, com revisão parcial de senhas, números, referências e nomes. Algumas medidas foram convertidas para o sistema métrico. Entradas ambíguas foram preservadas para revisão. Você pode corrigir os textos no editor e reaplicar o catálogo.
+A versão 1.0 revisa um lote do Google Tradutor. Parte das entradas da prévia voltou ao inglês para conservar os nomes originais e as respostas aceitas pelo jogo. A contagem mede substituições de texto e inclui repetições. Os textos passaram por validação de chaves e marcadores, com revisão parcial de senhas, números, referências e nomes. Algumas medidas foram convertidas para o sistema métrico. Entradas ambíguas foram preservadas para revisão. Você pode corrigir os textos no editor e reaplicar o catálogo.
 
 | Estado em `LogicLookup.xml` | Entradas |
 | --- | ---: |
-| Traduzidas | 4.342 |
+| Traduzidas | 4.373 |
 | Vazias ou só com espaços | 101 |
-| Não vazias fora do catálogo PT-BR, incluindo códigos e entradas a revisar | 556 |
+| Não vazias fora do catálogo PT-BR, incluindo códigos e entradas a revisar | 525 |
 | Total | 4.999 |
 
 As sequências de teclas e identificadores das entradas `RMSG068`, `HOS007` e `HOS008` foram preservados. Fragmentos com marcadores de gênero e plural e opções que podem depender de atalhos precisam de revisão em jogo.
 
-O menu principal usa `wr_localization.xml` em `sharedassets0.assets`. O patch cobre 4.493 chaves na coluna de inglês, incluindo o menu principal, ajustes, salvamento, carregamento, a introdução de um novo jogo e cenas de diálogo. A tabela tem 5.535 linhas de chave, incluindo entradas compartilhadas e textos do diário e do manual. Parte das chaves pode duplicar conteúdo de outros recursos, portanto essa contagem serve para triagem. O aplicativo acrescenta ã, õ, Ã e Õ às fontes Consolas e Franklin Gothic Demi Cond da edição GOG. O menu passou a exibir **Opções**. Os novos textos fora do menu principal precisam de conferência visual.
+O menu principal usa `wr_localization.xml` em `sharedassets0.assets`. O patch cobre 4.251 chaves na coluna de inglês, incluindo o menu principal, ajustes, salvamento, carregamento, a introdução de um novo jogo e cenas de diálogo. A tabela tem 5.535 linhas de chave, incluindo entradas compartilhadas e textos do diário e do manual. Parte das chaves pode duplicar conteúdo de outros recursos, portanto essa contagem serve para triagem. O aplicativo acrescenta ã, õ, Ã e Õ às fontes Consolas e Franklin Gothic Demi Cond da edição GOG. O menu passou a exibir **Opções**. Os novos textos fora do menu principal precisam de conferência visual.
 
-Em uma cópia do recurso GOG, foram verificadas a rejeição de um marcador removido, a aplicação e a releitura do catálogo, a reaplicação com uma edição pessoal e a restauração byte por byte. O teste da versão atual verificou os dois catálogos na cópia da edição GOG, incluindo uma edição pessoal no menu e a reaplicação depois da restauração. A conferência visual dos textos durante uma partida continua pendente.
+Em uma cópia do recurso GOG, foram verificadas a rejeição de um marcador removido, a aplicação e a releitura do catálogo, a reaplicação com uma edição pessoal e a restauração byte por byte. O teste de integração verificou os dois catálogos na cópia da edição GOG, incluindo uma edição pessoal no menu e a reaplicação depois da restauração. A conferência visual dos textos durante uma partida continua pendente.
+
+## Verificar os catálogos
+
+Com o código-fonte e Python, execute `python testes/conferir.py "$jogo"` no PowerShell. O teste usa a instalação apenas para leitura e verifica os marcadores, as senhas destacadas, os nomes selecionados, os caracteres acentuados e a reconstrução dos recursos originais. O teste não percorre todas as missões.
 
 | Termo original | PT-BR |
 | --- | --- |

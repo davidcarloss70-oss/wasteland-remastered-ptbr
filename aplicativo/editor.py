@@ -23,7 +23,7 @@ class Editor(ttk.Frame):
         self.padrao = self.catalogo_jogo
         self.filtro = tk.StringVar()
         self.status = tk.StringVar(value="Selecione a pasta da instalação GOG.")
-        janela.title("Wasteland Remastered PT-BR")
+        janela.title("Wasteland Remastered PT-BR 1.0")
         janela.geometry("980x640")
         barra = ttk.Frame(self)
         barra.pack(fill="x")
